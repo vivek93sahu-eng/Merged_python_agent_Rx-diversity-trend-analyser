@@ -106,6 +106,15 @@ def _text(value: Any) -> str:
     return str(value).strip()
 
 
+def _unwrap_excel_formula_text(value: Any) -> Any:
+    """Unwrap CSV-exported Excel formula strings such as ="01.12.2026 00:00:00"."""
+    text = _text(value)
+    match = re.fullmatch(r'=\s*"((?:[^"]|"")*)"', text)
+    if match:
+        return match.group(1).replace('""', '"')
+    return value
+
+
 def _normalise_header(value: Any) -> str:
     """Shared header normalization used by both source applications."""
     return re.sub(r"[^a-z0-9]+", "", _text(value).lower())
@@ -634,7 +643,9 @@ def prepare_trend_dataframe(original, header_row=None):
     mapping = map_columns(original)
     data = pd.DataFrame(index=original.index)
     data["_timestamp"] = pd.to_datetime(
-        original[mapping["timestamp"]], dayfirst=True, errors="coerce"
+        original[mapping["timestamp"]].map(_unwrap_excel_formula_text),
+        dayfirst=True,
+        errors="coerce",
     )
     data["_carrier"] = original[mapping["carrier"]].astype("string").str.strip()
     data["_diversity"] = pd.to_numeric(

@@ -68,6 +68,21 @@ RMOD-1,ANT1,LNCEL-1,-101
 
 
 class TrendStageTests(unittest.TestCase):
+    def test_excel_formula_wrapped_timestamp_is_parsed(self):
+        source = pd.DataFrame({
+            "Period start time": ['="01.12.2026 00:00:00"'],
+            "LNCEL Name": ["LNCEL-1"],
+            "Rx diversity": [10],
+        })
+
+        _original, data, _mapping = app.load_input_dataframe(source)
+
+        self.assertEqual(len(data), 1)
+        self.assertEqual(
+            data["_timestamp"].iloc[0],
+            pd.Timestamp("2026-12-01 00:00:00"),
+        )
+
     def test_alias_mapping_validation_and_duplicate_timestamp_mean(self):
         source = pd.DataFrame({
             "Period start time": [
