@@ -1,0 +1,6 @@
+pandas
+numpy
+openpyxl
+XlsxWriter
+matplotlib
+streamlit>=1.32
